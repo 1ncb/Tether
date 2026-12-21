@@ -1,6 +1,6 @@
 # Tether
 
-![Tether App Logo](fartcon.png)
+<img src="fartcon.png" width="200" alt="Tether App Logo">
 
 Android app for managing PS4 consoles over Wi-Fi. Sends payloads, manages PKGs via FTP, launches installed apps, and captures kernel logs.
 
@@ -254,3 +254,5 @@ This project uses DirectPackageInstaller as a base. See original license.
 
 - **DirectPackageInstaller**: https://github.com/marcussacana/DirectPackageInstaller
 - **GoldHEN**: https://github.com/TheOfficialFloW/GoldHEN
+
+
