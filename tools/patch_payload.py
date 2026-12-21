@@ -42,6 +42,15 @@ s = s.replace(m, helper + m)
 anchor = "int task = BGFT_INVALID_TASK_ID;"
 assert s.count(anchor) == 1, "loop anchor not found"
 code = r'''if (bgft_params.content_url[0] == '@') {
+			void* usrsrv = dlopen("/system/common/lib/libSceUserService.sprx", 0);
+			int(*sceUserServiceInitialize)(void* params) = usrsrv ? dlsym(usrsrv, "sceUserServiceInitialize") : 0;
+			int(*sceUserServiceGetForegroundUser)(int* user_id) = usrsrv ? dlsym(usrsrv, "sceUserServiceGetForegroundUser") : 0;
+			int(*sceUserServiceTerminate)(void) = usrsrv ? dlsym(usrsrv, "sceUserServiceTerminate") : 0;
+			if (sceUserServiceInitialize == 0 || sceUserServiceGetForegroundUser == 0) {
+				sceSysUtilSendSystemNotificationWithText(222, "DPI: user service unavailable (symbol missing)");
+				if (sceUserServiceTerminate) sceUserServiceTerminate();
+				continue;
+			}
 			void* lss = dlopen("/system/common/lib/libSceSystemService.sprx", 0);
 			int(*launch)(const char*, const char**, void*) = lss ? dlsym(lss, "sceSystemServiceLaunchApp") : 0;
 			if (launch == 0) {
@@ -49,10 +58,15 @@ code = r'''if (bgft_params.content_url[0] == '@') {
 				continue;
 			}
 			char* nb = (char*)mmap(NULL, 0x1000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-			struct { unsigned int sz; int user_id; int app_opt; unsigned long crash_report; unsigned long check_flag; } lp = { .sz = 32, .user_id = uid };
+			struct { unsigned int sz; int user_id; int app_opt; unsigned long crash_report; unsigned long check_flag; } lp = { .sz = 32 };
+			int rv2 = sceUserServiceGetForegroundUser(&lp.user_id);
+			if (rv2 != 0 || lp.user_id <= 0) {
+				lp.user_id = 0x10000000; // fallback to initial user
+			}
 			const char* largv[2] = { 0, 0 };
 			rv = launch(bgft_params.content_url + 1, largv, &lp);
 			dpi_note(sceSysUtilSendSystemNotificationWithText, nb, "DPI: launch result ", rv);
+			if (sceUserServiceTerminate) sceUserServiceTerminate();
 			continue;
 		}
 
