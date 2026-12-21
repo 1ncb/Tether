@@ -332,7 +332,7 @@ fun Remote(vm: AppVm) {
                 Btn("WAKE UP") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.wakeUp(ip, credential).also { success ->
+                            SecondScreenProtocol.wakeUp(host = ip, credential = credential).also { success ->
                                 vm.msg = if (success) "wake up sent" else "wake up failed"
                             }
                         }
@@ -341,7 +341,7 @@ fun Remote(vm: AppVm) {
                 Btn("PS") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendPs(ip, credential).also { success ->
+                            SecondScreenProtocol.sendPs(host = ip, credential = credential).also { success ->
                                 vm.msg = if (success) "PS sent" else "PS failed"
                             }
                         }

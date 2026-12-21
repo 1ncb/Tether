@@ -56,7 +56,7 @@ host-request-port:1987
         val consoles = mutableListOf<Console>()
         val socket = try {
             DatagramSocket().apply {
-                receiveTimeout = timeoutMs.toInt()
+                soTimeout = timeoutMs.toInt()
                 broadcast = true
             }
         } catch (e: Exception) {
@@ -74,11 +74,12 @@ host-request-port:1987
 
             while (System.currentTimeMillis() - startTime < timeoutMs) {
                 try {
-                    socket.receive(DatagramPacket(buffer, buffer.size))
-                    val response = String(buffer, 0, socket.receivePacket.length, StandardCharsets.US_ASCII).trim()
+                    val packet = DatagramPacket(buffer, buffer.size)
+                    socket.receive(packet)
+                    val response = String(buffer, 0, packet.length, StandardCharsets.US_ASCII).trim()
 
                     if (response.startsWith("HTTP/1.1 200 Ok")) {
-                        val hostIp = socket.receivePacket.address.hostAddress ?: continue
+                        val hostIp = packet.address.hostAddress ?: continue
                         val console = parseResponse(response, hostIp)
                         if (console != null) {
                             consoles += console

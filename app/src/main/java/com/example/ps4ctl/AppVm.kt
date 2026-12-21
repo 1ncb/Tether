@@ -82,7 +82,7 @@ class AppVm(private val app: Application) : AndroidViewModel(app) {
     fun discoverConsoles() {
         viewModelScope.launch {
             msg = "discovering PS4 consoles..."
-            val consoles = DdpDiscovery.discover()
+            var consoles = DdpDiscovery.discover()
             consoles.forEach { c ->
                 if (!consoles.any { it.ip == c.ip }) {
                     consoles += c
