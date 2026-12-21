@@ -1,5 +1,6 @@
 package com.example.ps4ctl
 
+import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.InputStream
@@ -169,7 +170,7 @@ object SecondScreenProtocol {
         /**
          * Step 1: Client hello (28 bytes)
          */
-        private fun writeHello() {
+        internal fun writeHello() {
             val buffer = ByteArray(28)
             buffer[0] = 0x1c  // length
             buffer[1] = 0x00
@@ -188,7 +189,7 @@ object SecondScreenProtocol {
         /**
          * Step 2: Read console ack (36 bytes)
          */
-        private fun readAck() {
+        internal fun readAck() {
             val buffer = ByteArray(36)
             inputStream.read(buffer)
             // Console sends a random seed, we don't need it for now
@@ -197,7 +198,7 @@ object SecondScreenProtocol {
         /**
          * Step 3: Client handshake (280 bytes)
          */
-        private fun writeHandshake() {
+        internal fun writeHandshake() {
             val buffer = ByteArray(280)
             buffer[0] = 0x01
             buffer[1] = 0x1c
@@ -241,7 +242,7 @@ object SecondScreenProtocol {
             val credBytes = credential.padEnd(64, ' ').toByteArray(StandardCharsets.US_ASCII)
             System.arraycopy(credBytes, 0, buffer, 24, 64)
             // 256 bytes for app label / device name
-            val nameBytes = deviceName.padEnd(256, '\0').toByteArray(StandardCharsets.US_ASCII)
+            val nameBytes = deviceName.padEnd(256, '\u0000').toByteArray(StandardCharsets.US_ASCII)
             System.arraycopy(nameBytes, 0, buffer, 88, 256)
             // 16 bytes for OS version string ("4.4")
             System.arraycopy("4.4".toByteArray(StandardCharsets.US_ASCII), 0, buffer, 344, 4)
@@ -262,7 +263,7 @@ object SecondScreenProtocol {
         /**
          * Read console login reply (16 bytes)
          */
-        private fun readLoginReply(): LoginReply {
+        internal fun readLoginReply(): LoginReply {
             val buffer = ByteArray(16)
             inputStream.read(buffer)
             val length = buffer[0].toInt() and 0xFF or ((buffer[1].toInt() and 0xFF) shl 8)

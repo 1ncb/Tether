@@ -353,7 +353,7 @@ fun Remote(vm: AppVm) {
                 Btn("↑") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.UP, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.UP, holdMs = 100).also { success ->
                                 vm.msg = if (success) "UP sent" else "UP failed"
                             }
                         }
@@ -362,7 +362,7 @@ fun Remote(vm: AppVm) {
                 Btn("←") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.LEFT, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.LEFT, holdMs = 100).also { success ->
                                 vm.msg = if (success) "LEFT sent" else "LEFT failed"
                             }
                         }
@@ -371,7 +371,7 @@ fun Remote(vm: AppVm) {
                 Btn("↓") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.DOWN, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.DOWN, holdMs = 100).also { success ->
                                 vm.msg = if (success) "DOWN sent" else "DOWN failed"
                             }
                         }
@@ -380,7 +380,7 @@ fun Remote(vm: AppVm) {
                 Btn("→") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.RIGHT, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.RIGHT, holdMs = 100).also { success ->
                                 vm.msg = if (success) "RIGHT sent" else "RIGHT failed"
                             }
                         }
@@ -393,7 +393,7 @@ fun Remote(vm: AppVm) {
                 Btn("CIRCLE", inverted = true) {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.BACK, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.BACK, holdMs = 100).also { success ->
                                 vm.msg = if (success) "CIRCLE sent" else "CIRCLE failed"
                             }
                         }
@@ -402,7 +402,7 @@ fun Remote(vm: AppVm) {
                 Btn("X") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.ENTER, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.ENTER, holdMs = 100).also { success ->
                                 vm.msg = if (success) "X sent" else "X failed"
                             }
                         }
@@ -411,7 +411,7 @@ fun Remote(vm: AppVm) {
                 Btn("△") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.TRIANGLE, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.TRIANGLE, holdMs = 100).also { success ->
                                 vm.msg = if (success) "TRIANGLE sent" else "TRIANGLE failed"
                             }
                         }
@@ -420,7 +420,7 @@ fun Remote(vm: AppVm) {
                 Btn("□") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.SQUARE, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.SQUARE, holdMs = 100).also { success ->
                                 vm.msg = if (success) "SQUARE sent" else "SQUARE failed"
                             }
                         }
@@ -433,7 +433,7 @@ fun Remote(vm: AppVm) {
                 Btn("OPTION") {
                     scope.launch {
                         if (connected) {
-                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.OPTION, 100).also { success ->
+                            SecondScreenProtocol.sendKeyPress(host = ip, credential = credential, key = SecondScreenProtocol.KeyCodes.OPTION, holdMs = 100).also { success ->
                                 vm.msg = if (success) "OPTION sent" else "OPTION failed"
                             }
                         }
