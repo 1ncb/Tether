@@ -1,8 +1,12 @@
-# Tether
+<p align="center">
+  <img src="fartcon.png" alt="Tether Logo" width="200" />
+</p>
 
-<img src="fartcon.png" width="200" alt="Tether App Logo">
+<h1 align="center">Tether</h1>
 
-Android app for managing PS4 consoles over Wi-Fi. Sends payloads, manages PKGs via FTP, launches installed apps, and captures kernel logs.
+<p align="center">
+  Android app for managing PS4 consoles over Wi-Fi. Sends payloads, manages PKGs via FTP, launches installed apps, and captures kernel logs.
+</p>
 
 ## Overview
 
