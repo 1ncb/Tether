@@ -1,4 +1,6 @@
-# PS4 Ctl
+# Tether
+
+![Tether App Logo](fartcon.png)
 
 Android app for managing PS4 consoles over Wi-Fi. Sends payloads, manages PKGs via FTP, launches installed apps, and captures kernel logs.
 
