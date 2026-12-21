@@ -70,13 +70,13 @@ fun Root(vm: AppVm) {
             .statusBarsPadding().navigationBarsPadding().imePadding().padding(8.dp)
     ) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("CONSOLES", "PAYLOADS", "PKGS", "APPS", "KLOG").forEachIndexed { i, n ->
+            listOf("CONSOLES", "PAYLOADS", "PKGS", "APPS", "KLOG", "REMOTE").forEachIndexed { i, n ->
                 Btn(n, inverted = tab == i) { tab = i }
             }
         }
         Spacer(Modifier.height(8.dp))
         Box(Modifier.weight(1f)) {
-            when (tab) { 0 -> Consoles(vm); 1 -> Payloads(vm); 2 -> Pkgs(vm); 3 -> Apps(vm); else -> Klog(vm) }
+            when (tab) { 0 -> Consoles(vm); 1 -> Payloads(vm); 2 -> Pkgs(vm); 3 -> Apps(vm); 4 -> Klog(vm); 5 -> Remote(vm) }
         }
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth().border(1.dp, Dim).padding(6.dp)) {
@@ -95,6 +95,8 @@ fun Consoles(vm: AppVm) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             T("SAVED CONSOLES", Modifier.weight(1f)); Btn("SCAN") { vm.scanPorts() }; Spacer(Modifier.width(4.dp)); Btn("REFRESH") { vm.refresh() }
         }
+        Spacer(Modifier.height(4.dp))
+        Btn("DISCOVER") { vm.discoverConsoles() }
         Spacer(Modifier.height(6.dp))
         LazyColumn(Modifier.weight(1f)) {
             itemsIndexed(vm.consoles) { i, c ->
@@ -260,6 +262,183 @@ fun Apps(vm: AppVm) {
                     Btn("LAUNCH", inverted = true) { vm.launchApp(a) }
                 }
                 Divider()
+            }
+        }
+    }
+}
+
+@Composable
+fun Remote(vm: AppVm) {
+    var ip by remember { mutableStateOf(vm.current?.ip ?: "") }
+    var credential by remember { mutableStateOf(vm.current?.let { vm.getCredential(it.ip) } ?: "") }
+    var connected by remember { mutableStateOf(false) }
+    var connecting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(vm.current) {
+        ip = vm.current?.ip ?: ""
+        credential = vm.current?.let { vm.getCredential(it.ip) } ?: ""
+        connected = false
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            T("REMOTE CONTROL", Modifier.weight(1f))
+            if (connected) Btn("DISCONNECT", true) { connected = false } else Btn("CONNECT") {
+                if (ip.isNotBlank() && credential.isNotBlank()) {
+                    connecting = true
+                    scope.launch {
+                        try {
+                            val success = SecondScreenProtocol.connect(
+                                ip,
+                                credential = credential,
+                                deviceName = "Tether",
+                                timeoutMs = 5000L
+                            ).isSuccess
+                            connected = success
+                            if (success) {
+                                vm.msg = "connected to $ip"
+                            } else {
+                                vm.msg = "connection failed"
+                            }
+                        } catch (e: Exception) {
+                            vm.msg = "error: ${e.message}"
+                        } finally {
+                            connecting = false
+                        }
+                    }
+                } else {
+                    vm.msg = "missing IP or credential"
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Field(ip, { ip = it }, "192.168.x.x", Modifier.weight(1.3f))
+            Field(credential, { credential = it }, "64-char hex", Modifier.weight(1.5f))
+        }
+        Spacer(Modifier.height(4.dp))
+        if (credential.isNotBlank()) {
+            Btn("SAVE CREDENTIAL", inverted = true) {
+                if (ip.isNotBlank()) vm.setCredential(ip, credential)
+                vm.msg = "credential saved"
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Column(Modifier.weight(1f).fillMaxWidth()) {
+            // Row 1: Wake Up, PS Button
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Btn("WAKE UP") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.wakeUp(ip, credential).also { success ->
+                                vm.msg = if (success) "wake up sent" else "wake up failed"
+                            }
+                        }
+                    }
+                }
+                Btn("PS") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendPs(ip, credential).also { success ->
+                                vm.msg = if (success) "PS sent" else "PS failed"
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            // Row 2: D-Pad
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Btn("↑") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.UP, 100).also { success ->
+                                vm.msg = if (success) "UP sent" else "UP failed"
+                            }
+                        }
+                    }
+                }
+                Btn("←") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.LEFT, 100).also { success ->
+                                vm.msg = if (success) "LEFT sent" else "LEFT failed"
+                            }
+                        }
+                    }
+                }
+                Btn("↓") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.DOWN, 100).also { success ->
+                                vm.msg = if (success) "DOWN sent" else "DOWN failed"
+                            }
+                        }
+                    }
+                }
+                Btn("→") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.RIGHT, 100).also { success ->
+                                vm.msg = if (success) "RIGHT sent" else "RIGHT failed"
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            // Row 3: Circle, Cross, Triangle, Square
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Btn("CIRCLE", inverted = true) {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.BACK, 100).also { success ->
+                                vm.msg = if (success) "CIRCLE sent" else "CIRCLE failed"
+                            }
+                        }
+                    }
+                }
+                Btn("X") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.ENTER, 100).also { success ->
+                                vm.msg = if (success) "X sent" else "X failed"
+                            }
+                        }
+                    }
+                }
+                Btn("△") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.TRIANGLE, 100).also { success ->
+                                vm.msg = if (success) "TRIANGLE sent" else "TRIANGLE failed"
+                            }
+                        }
+                    }
+                }
+                Btn("□") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.SQUARE, 100).also { success ->
+                                vm.msg = if (success) "SQUARE sent" else "SQUARE failed"
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            // Row 4: Options
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Btn("OPTION") {
+                    scope.launch {
+                        if (connected) {
+                            SecondScreenProtocol.sendKeyPress(ip, credential, SecondScreenProtocol.KeyCodes.OPTION, 100).also { success ->
+                                vm.msg = if (success) "OPTION sent" else "OPTION failed"
+                            }
+                        }
+                    }
+                }
             }
         }
     }

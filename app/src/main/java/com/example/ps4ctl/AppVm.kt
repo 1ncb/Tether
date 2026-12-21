@@ -1,6 +1,7 @@
 package com.example.ps4ctl
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.runtime.*
@@ -34,6 +35,17 @@ class AppVm(private val app: Application) : AndroidViewModel(app) {
 
     val current: Console? get() = consoles.getOrNull(selected)
 
+    // Credential storage
+    private val credPrefs = app.getSharedPreferences("ps4_credentials", Context.MODE_PRIVATE)
+
+    fun getCredential(ip: String): String? = credPrefs.getString("cred_$ip", null)
+    fun setCredential(ip: String, cred: String) {
+        credPrefs.edit().putString("cred_$ip", cred).apply()
+    }
+    fun removeCredential(ip: String) {
+        credPrefs.edit().remove("cred_$ip").apply()
+    }
+
     init {
         val a = JSONArray(prefs.getString("c", "[]"))
         for (i in 0 until a.length()) {
@@ -64,6 +76,26 @@ class AppVm(private val app: Application) : AndroidViewModel(app) {
             val k = async { Ps4Client.isOpen(c.ip, c.klogPort) }
             val r = async { Ps4Client.isOpen(c.ip, 12800) }
             status[c.ip] = "loader:not probed klog:${if (k.await()) "UP" else "--"} rpi:${if (r.await()) "UP" else "--"}"
+        }
+    }
+
+    fun discoverConsoles() {
+        viewModelScope.launch {
+            msg = "discovering PS4 consoles..."
+            val consoles = DdpDiscovery.discover()
+            consoles.forEach { c ->
+                if (!consoles.any { it.ip == c.ip }) {
+                    consoles += c
+                }
+            }
+            msg = "found ${consoles.size} console(s)"
+        }
+    }
+
+    fun addDiscoveredConsole(console: Console) {
+        if (!consoles.any { it.ip == console.ip }) {
+            consoles += console
+            persist()
         }
     }
 
