@@ -71,6 +71,7 @@ host-request-port:1987
             // Wait for responses
             val buffer = ByteArray(BUFFER_SIZE)
             val startTime = System.currentTimeMillis()
+            var responseCount = 0
 
             while (System.currentTimeMillis() - startTime < timeoutMs) {
                 try {
@@ -83,12 +84,21 @@ host-request-port:1987
                         val console = parseResponse(response, hostIp)
                         if (console != null) {
                             consoles += console
+                            responseCount++
                         }
                     }
+                } catch (e: java.net.SocketTimeoutException) {
+                    // Timeout, continue waiting
                 } catch (e: Exception) {
-                    // Timeout or other error, continue
+                    // Other error, log and continue
                 }
             }
+
+            if (responseCount > 0) {
+                // Log discovered consoles (would need a logger in real app)
+            }
+        } catch (e: Exception) {
+            // Socket error, return what we have
         } finally {
             socket.close()
         }

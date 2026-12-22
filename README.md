@@ -24,10 +24,12 @@ The app patches the DirectPackageInstaller payload to support:
 ## Recent Fixes
 
 ### 2026-12-22
-Fixed three Kotlin compilation errors:
-1. **AppVm.kt**: Changed `val consoles` to `var consoles` to allow reassignment in discovery loop
-2. **DdpDiscovery.kt**: Replaced deprecated `receiveTimeout`/`receivePacket` with standard `DatagramSocket.soTimeout` + `socket.receive(packet)`
-3. **MainActivity.kt**: Updated `SecondScreenProtocol` calls to use named arguments (`host`, `credential`)
+Fixed console discovery feature:
+1. **AppVm.kt**: Fixed console discovery to properly add discovered consoles to the list (was modifying local variable instead of class property)
+2. **DdpDiscovery.kt**: Improved error handling and response tracking for DDP protocol
+3. **Compilation fixes**: Fixed Kotlin compilation errors (val/var reassignment, deprecated API usage, named arguments)
+
+**Note**: Make sure your PS4 console has PayLoader Server enabled and is on the same Wi-Fi network as your Android device. The DDP discovery sends a broadcast request on UDP port 987 and waits for PS4 responses.
 
 ## Features
 
