@@ -14,7 +14,7 @@ PS4 Ctl connects to your PS4 console over Wi-Fi and provides a unified interface
 
 - **Payloads**: Send custom payloads (`.bin`/`.elf`) to GoldHEN or similar loaders
 - **PKGs**: Upload and install PS4 packages via FTP or Remote Package Installer API
-- **Apps**: List installed homebrew apps and launch them with proper user ID handling
+- **Apps**: List installed homebrew apps and launch them with proper user ID handling (DO NOT USE THIS, IT CURRENTLY CRASHES YOUR CONSOLE)
 - **Klog**: Live capture of PS4 kernel logs for debugging payloads
 
 The app patches the DirectPackageInstaller payload to support:
